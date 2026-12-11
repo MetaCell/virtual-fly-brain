@@ -143,6 +143,8 @@ Each node has a 3D position and radius. Parent relationships define the tree str
    - For each edge (parent→child), create a truncated cone (frustum) connecting the two nodes
    - Use the node radii to set the cone diameters at each end
    - At branch points, create sphere caps to smooth the junctions
+   - A node that joins nothing (a one-node skeleton such as `VFB_001015gk`, or a stray point) has no edge to
+     inflate: it gets a sphere of its own radius, at least `min_radius`, so the object still has a mesh
 3. Merge all tube segments into a single watertight mesh
 4. Convert to precomputed mesh format
 

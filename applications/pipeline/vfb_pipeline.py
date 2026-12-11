@@ -410,8 +410,20 @@ def swc_to_mesh(swc_path: str, min_radius: float = 0.2,
             sphere.apply_translation([node["x"], node["y"], node["z"]])
             meshes.append(sphere)
 
+    # A node joined to nothing (a one-node skeleton, e.g. VFB_001015gk, or a stray point) has no tube:
+    # mark it with a sphere so the object still gets a mesh.
+    linked = set(child_count) | {nid for nid, n in nodes.items() if n["parent"] in nodes}
+    for nid, node in nodes.items():
+        if nid in linked:
+            continue
+        r = node["radius"] if not np.isnan(node["radius"]) else min_radius
+        r = max(r, min_radius)
+        sphere = trimesh.creation.icosphere(subdivisions=2, radius=r)
+        sphere.apply_translation([node["x"], node["y"], node["z"]])
+        meshes.append(sphere)
+
     if not meshes:
-        raise ValueError("No tube segments could be generated from: " + swc_path)
+        raise ValueError("No mesh could be generated from: " + swc_path)
 
     return trimesh.util.concatenate(meshes)
 
